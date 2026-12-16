@@ -7,6 +7,7 @@ const persist=()=>save('session',session);const exercises=()=>{let p=P[session.t
 async function wake(){if(pending)return;if(!prefs.awake){if(lock)await lock.release();lockStatus='Off';status();return}if(!('wakeLock'in navigator)){lockStatus='Not supported in this preview';status();return}if(document.visibilityState!=='visible'||lock&&!lock.released)return;pending=true;try{lock=await navigator.wakeLock.request('screen');lockStatus='Screen awake';lock.addEventListener('release',()=>{lockStatus=prefs.awake?'Released · tap to retry':'Off';status()})}catch{lockStatus='Unavailable · tap to retry'}finally{pending=false;status()}}function status(){document.querySelectorAll('[data-wake]').forEach(e=>e.textContent=lockStatus)}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 
 const equipmentShapes={
+ 'Medicine Ball Slams':'<circle cx="64" cy="52" r="37" stroke="#ff7738"/><path d="M27 52H101M64 15V89M39 25Q70 52 39 79M89 25Q58 52 89 79M20 99H108"/>',
  'Chest Press Machine':'<path d="M24 100V18H91V100M17 100H105M30 27H85"/><path d="M52 46L45 74H72M48 73V99M72 74V98M50 45L71 39L94 61M71 39L92 39" stroke="#ff7738"/><rect x="43" y="41" width="13" height="35" rx="4" fill="#515259"/><rect x="45" y="74" width="32" height="9" rx="3" fill="#515259"/><path d="M93 52v16M29 44v37"/>',
  'Plate-Loaded Back Row Machine':'<path d="M16 100H107M32 100V74L73 22L97 44V100M71 22L43 39"/><path d="M33 72H53M45 72V99M61 49L74 64L88 45M62 49L40 54" stroke="#ff7738"/><rect x="54" y="40" width="12" height="33" rx="4" fill="#515259" transform="rotate(22 60 56)"/><circle cx="83" cy="48" r="14" fill="#515259"/><circle cx="83" cy="48" r="5"/><rect x="26" y="72" width="27" height="8" rx="3" fill="#515259"/>',
  'Machine Shoulder Press':'<path d="M18 100H106M26 100V18H92V100M26 25H92M55 48V98M54 68H76"/><path d="M49 47L37 30H23M68 47L82 30H98M37 30V42M82 30V42" stroke="#ff7738"/><rect x="49" y="43" width="14" height="32" rx="4" fill="#515259"/><rect x="48" y="74" width="30" height="9" rx="3" fill="#515259"/>',
@@ -22,9 +23,74 @@ const equipmentShapes={
  'Goblet Squat – Sumo Stance':'<path d="M38 30Q38 10 64 10Q90 10 90 30L83 46H75V30Q75 22 64 22Q53 22 53 30V46H45Z" fill="#515259"/><circle cx="64" cy="71" r="31" fill="#515259"/><path d="M48 45H80" stroke="#ff7738" stroke-width="5"/>'
 };
 function equipmentSVG(name){let p=equipmentShapes[name];return p?'<svg viewBox="0 0 128 116" role="img" aria-label="'+esc(name)+' equipment illustration" xmlns="http://www.w3.org/2000/svg"><rect width="128" height="116" rx="12" fill="#101011"/><g fill="none" stroke="#d0d0d3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+p+'</g></svg>':''}
-const equipmentPhotos={"Chest Press Machine":{"file":"Girl doing chest press machine exercise.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Girl_doing_chest_press_machine_exercise.jpg/960px-Girl_doing_chest_press_machine_exercise.jpg","author":"Tyler Read / PTPioneer","license":"CC BY 2.0","authorUrl":"https://www.ptpioneer.com/","source":"https://commons.wikimedia.org/wiki/File:Girl_doing_chest_press_machine_exercise.jpg","licenseUrl":"https://creativecommons.org/licenses/by/2.0/"},"Machine Shoulder Press":{"file":"Shoulder Press.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Shoulder_Press.jpg/500px-Shoulder_Press.jpg","author":"Aliva Sahoo","license":"CC BY-SA 4.0","authorUrl":"","source":"https://commons.wikimedia.org/wiki/File:Shoulder_Press.jpg","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},"Tricep Flat Bar Pushdowns":{"file":"Functional Trainer Exercise Machine at Gym.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Functional_Trainer_Exercise_Machine_at_Gym.jpg/960px-Functional_Trainer_Exercise_Machine_at_Gym.jpg","author":"KeepActive.com.au","license":"CC BY-SA 4.0","authorUrl":"https://keepactive.com.au/","source":"https://commons.wikimedia.org/wiki/File:Functional_Trainer_Exercise_Machine_at_Gym.jpg","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},"Cable Bicep Curls":{"file":"Functional Trainer Exercise Machine at Gym.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Functional_Trainer_Exercise_Machine_at_Gym.jpg/960px-Functional_Trainer_Exercise_Machine_at_Gym.jpg","author":"KeepActive.com.au","license":"CC BY-SA 4.0","authorUrl":"https://keepactive.com.au/","source":"https://commons.wikimedia.org/wiki/File:Functional_Trainer_Exercise_Machine_at_Gym.jpg","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},"Leg Press Machine":{"file":"Gym Leg Press Machine.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Gym_Leg_Press_Machine.jpg/500px-Gym_Leg_Press_Machine.jpg","author":"Aliva Sahoo","license":"CC BY-SA 4.0","authorUrl":"","source":"https://commons.wikimedia.org/wiki/File:Gym_Leg_Press_Machine.jpg","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},"Hex Bar Deadlift":{"file":"Trap bar.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Trap_bar.jpg/500px-Trap_bar.jpg","author":"RickyBennison","license":"CC0 1.0","authorUrl":"","source":"https://commons.wikimedia.org/wiki/File:Trap_bar.jpg","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"},"Ski Pull-Downs":{"file":"CrossFit workout on SkiErg DSC1807.jpg","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/CrossFit_workout_on_SkiErg_DSC1807.jpg/330px-CrossFit_workout_on_SkiErg_DSC1807.jpg","author":"Kiet Le","license":"CC BY 2.0","authorUrl":"","source":"https://commons.wikimedia.org/wiki/File:CrossFit_workout_on_SkiErg_DSC1807.jpg","licenseUrl":"https://creativecommons.org/licenses/by/2.0/"},"Rowing Machine":{"file":"Concept 2 Indoor Rowers.JPG","url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Concept_2_Indoor_Rowers.JPG/960px-Concept_2_Indoor_Rowers.JPG","author":"Johnteslade~commonswiki","license":"Public domain","authorUrl":"","source":"https://commons.wikimedia.org/wiki/File:Concept_2_Indoor_Rowers.JPG","licenseUrl":"https://commons.wikimedia.org/wiki/File:Concept_2_Indoor_Rowers.JPG"}};
-function equipmentVisual(name,large=false){const p=equipmentPhotos[name];if(!p)return equipmentSVG(name);return '<div class="equipment-visual"><span class="equipment-fallback">'+equipmentSVG(name)+'</span><img hidden src="'+esc(p.url)+'" alt="Generic reference photo: '+esc(name)+'" referrerpolicy="no-referrer" onload="this.hidden=false;this.previousElementSibling.hidden=true" onerror="this.hidden=true;this.previousElementSibling.hidden=false"></div>'}
-function equipmentCredit(name){const p=equipmentPhotos[name];if(!p)return '<p class="notice">Generic equipment illustration. Your gym’s machine may look different.</p>';return '<p class="notice">Temporary generic reference; your gym’s model may differ. Photograph may show a person using the equipment. Follow your coach’s prescribed weight and attachment, not the photo.</p><p class="notice">Photo by '+(p.authorUrl?'<a href="'+esc(p.authorUrl)+'" target="_blank" rel="noopener">'+esc(p.author)+'</a>':esc(p.author))+' · <a href="'+esc(p.source)+'" target="_blank" rel="noopener">Source</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener">'+esc(p.license)+'</a>. Displayed scaled to fit; no other edits.</p>'}
+const equipmentPhotos={
+  "Chest Press Machine": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Bench_Press/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Machine_Bench_Press/1.jpg",
+    "focus": 28
+  },
+  "Machine Shoulder Press": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Shoulder_Military_Press/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Machine_Shoulder_Military_Press/1.jpg",
+    "focus": 29
+  },
+  "Tricep Flat Bar Pushdowns": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Triceps_Pushdown/1.jpg",
+    "focus": 65
+  },
+  "Cable Bicep Curls": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Biceps_Cable_Curl/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Standing_Biceps_Cable_Curl/1.jpg",
+    "focus": 58
+  },
+  "Leg Press Machine": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Leg_Press/1.jpg",
+    "focus": 50
+  },
+  "Hex Bar Deadlift": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trap_Bar_Deadlift/0.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Trap_Bar_Deadlift/0.jpg",
+    "focus": 50
+  },
+  "Ski Pull-Downs": {
+    "file": "CrossFit workout on SkiErg DSC1807.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/CrossFit_workout_on_SkiErg_DSC1807.jpg/330px-CrossFit_workout_on_SkiErg_DSC1807.jpg",
+    "author": "Kiet Le",
+    "license": "CC BY 2.0",
+    "authorUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:CrossFit_workout_on_SkiErg_DSC1807.jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "Rowing Machine": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rowing_Stationary/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Rowing_Stationary/1.jpg",
+    "focus": 47
+  },
+  "Plate-Loaded Back Row Machine": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Iso_Row/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Leverage_Iso_Row/1.jpg",
+    "focus": 20
+  },
+  "Goblet Squat – Sumo Stance": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Goblet_Squat/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Goblet_Squat/1.jpg",
+    "focus": 50
+  },
+  "Sled Pulls and Pushes": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Sled_Push/0.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Sled_Push/0.jpg",
+    "focus": 50
+  },
+  "Medicine Ball Slams": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Overhead_Slam/1.jpg",
+    "source": "https://github.com/yuhonas/free-exercise-db/blob/main/exercises/Overhead_Slam/1.jpg",
+    "focus": 50
+  }
+};
+function equipmentVisual(name,large=false){const p=equipmentPhotos[name];if(!p)return equipmentSVG(name);return '<div class="equipment-visual"><span class="equipment-fallback">'+equipmentSVG(name)+'</span><img hidden '+(!large&&p.focus&&name!=='Hex Bar Deadlift'&&name!=='Medicine Ball Slams'?'style="object-fit:cover;object-position:'+p.focus+'% 50%" ':'')+'src="'+esc(p.url)+'" alt="Generic reference photo: '+esc(name)+'" referrerpolicy="no-referrer" onload="this.hidden=false;this.previousElementSibling.hidden=true" onerror="this.hidden=true;this.previousElementSibling.hidden=false"></div>'}
+function equipmentCredit(name){const p=equipmentPhotos[name];if(p?.focus)return '<p class="notice">Equipment reference only. Follow your trainer’s setup and exercise cues.</p><p class="notice">Photo from <a href="'+esc(p.source)+'" target="_blank" rel="noopener">Free Exercise DB</a></p>';if(!p)return '<p class="notice">Generic equipment illustration. Your gym’s machine may look different.</p>';return '<p class="notice">Temporary generic reference; your gym’s model may differ. Photograph may show a person using the equipment. Follow your coach’s prescribed weight and attachment, not the photo.</p><p class="notice">Photo by '+(p.authorUrl?'<a href="'+esc(p.authorUrl)+'" target="_blank" rel="noopener">'+esc(p.author)+'</a>':esc(p.author))+' · <a href="'+esc(p.source)+'" target="_blank" rel="noopener">Source</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener">'+esc(p.license)+'</a>. Displayed scaled to fit; no other edits.</p>'}
 function equipmentThumb(name){return equipmentShapes[name]?'<button class="equipment-thumb" data-act="equipment" aria-label="Enlarge equipment reference">'+equipmentVisual(name)+'<small>Enlarge</small></button>':''}
 function previousSet(name,type){return history.filter(h=>h.type===type).slice().sort((a,b)=>b.date-a.date).map(h=>({h,sets:(h.records||h.weights||[]).filter(w=>w.name===name&&!w.warm&&(!w.status||w.status==='Completed')&&(w.weight!=null||w.reps!=null))})).find(x=>x.sets.length)}
 function previousInfo(ex){let p=previousSet(ex.name,session.type);return p?'<div class="last-set"><div class="label">LAST RECORDED WORKOUT · '+esc(p.h.dateLabel||new Date(p.h.date).toLocaleDateString())+'</div>'+p.sets.map((w,i)=>'<small>Round '+(w.round??i+1)+': '+esc(w.weight??'Unknown')+' '+(ex.weight.includes('side')?'lbs / side':'lbs')+' · '+esc(w.reps??'Unknown')+' reps</small>').join('<br>')+'</div>':''}
